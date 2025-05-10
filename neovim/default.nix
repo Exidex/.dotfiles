@@ -1,4 +1,36 @@
-{ config, pkgs, nixgl, ... }: {
+{ config, pkgs, nixgl, ... }:
+let
+  treesitterWithGrammars = (pkgs.vimPlugins.nvim-treesitter.withPlugins (p: [
+#    p.bash
+#    p.comment
+#    p.css
+#    p.dockerfile
+#    p.fish
+#    p.gitattributes
+#    p.gitignore
+#    p.go
+#    p.gomod
+#    p.gowork
+#    p.hcl
+#    p.javascript
+#    p.jq
+#    p.json5
+#    p.json
+#    p.lua
+#    p.make
+#    p.markdown
+    p.nix
+#    p.python
+#    p.rust
+#    p.toml
+#    p.typescript
+#    p.vue
+#    p.yaml
+#    p.zig
+#    p.nim
+  ]));
+in
+{
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
   ];
@@ -37,4 +69,7 @@
     recursive = true;
   };
 
+  home.file."./.local/share/nvim/treesitter-parsers" = {
+    source = treesitterWithGrammars;
+  };
 }

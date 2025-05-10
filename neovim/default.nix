@@ -33,6 +33,7 @@ in
 {
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
+    nixd
   ];
 
   fonts.fontconfig.enable = true;

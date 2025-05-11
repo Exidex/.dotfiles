@@ -52,7 +52,7 @@ in
         normal = [
           {
             family = "JetBrainsMono Nerd Font Mono";
-            style = "W100";
+            style = "W300";
           }
         ];
         size = 9.0;

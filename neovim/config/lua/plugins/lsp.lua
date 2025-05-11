@@ -1,8 +1,13 @@
 return {
   {
     'neovim/nvim-lspconfig',
-    config = function()
+    dependencies = {
+        "j-hui/fidget.nvim",
+    },
+    config= function()
         vim.lsp.enable('nixd')
+
+        require("fidget").setup({})
     end,
   },
 }

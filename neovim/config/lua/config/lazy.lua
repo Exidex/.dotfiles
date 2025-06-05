@@ -30,6 +30,8 @@ vim.g.neovide_cursor_animate_command_line = false
 --vim.opt.undofile = true
 vim.opt.swapfile = false
 
+-- default shada file is used
+
 vim.opt.fillchars = { eob = " " }
 vim.opt.list = true
 vim.opt.listchars = { tab = '――', space = '·', nbsp = '␣' }

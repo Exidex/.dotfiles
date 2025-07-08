@@ -6,8 +6,6 @@ return {
         },
         config = function()
             vim.lsp.enable('nixd')
-
-            require("fidget").setup({})
         end,
     },
 }

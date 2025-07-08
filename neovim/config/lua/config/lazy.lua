@@ -27,10 +27,9 @@ vim.g.neovide_cursor_animate_command_line = false
 -- vim.g.neovide_scroll_animation_far_lines = 0
 -- vim.g.neovide_scroll_animation_length = 0.00
 
---vim.opt.undofile = true
 vim.opt.swapfile = false
-
 -- default shada file is used
+-- undofile is enabled for in-project files only
 
 vim.opt.fillchars = { eob = " " }
 vim.opt.list = true

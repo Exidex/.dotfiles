@@ -27,7 +27,7 @@ return {
         'natecraddock/workspaces.nvim',
         config = function()
             require('workspaces').setup({
-                auto_open = true, -- calling 'neovim' from terminal automatically open workspace for current dir if there is one
+                auto_open = true, -- calling 'neovim' (no args) from terminal automatically open workspace for current dir if there is one
                 hooks = {
                     open_pre = {
                         function(name, path)
@@ -56,6 +56,9 @@ return {
     },
     {
         'exidex/projects',
-        dependencies = { 'natecraddock/workspaces.nvim' }
+        dependencies = { 'natecraddock/workspaces.nvim' },
+        config = function()
+            require('projects').setup()
+        end,
     }
 }

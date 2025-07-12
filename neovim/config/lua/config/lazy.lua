@@ -31,6 +31,7 @@ vim.opt.swapfile = false
 -- default shada file is used
 -- undofile is enabled for in-project files only
 
+vim.opt.showmode = false -- handled by lualine
 vim.opt.fillchars = { eob = " " }
 vim.opt.list = true
 vim.opt.listchars = { tab = '――', space = '·', nbsp = '␣' }

@@ -67,30 +67,30 @@ function M:update_status(is_focused)
     local no_filename_path = path:sub(1, #path - #filename)
     local file_segment = file_hl .. filename .. self:get_default_hl()
 
-    local workspace_relative_path = ""
+    local workspace_relative_path = nil
     if no_filename_path:sub(1, #workspace_path) == workspace_path then
         workspace_relative_path = no_filename_path:sub(#workspace_path)
     end
 
-    if workspace_relative_path ~= "" then
-        local home_relative_workspace_path = ""
+    if workspace_relative_path then
+        local home_relative_workspace_path = nil
         if workspace_path:sub(1, #home) == home then
             home_relative_workspace_path = workspace_path:sub(#home + 1)
         end
 
-        if home_relative_workspace_path ~= "" then
+        if home_relative_workspace_path then
             home_relative_workspace_path = home_relative_workspace_path:sub(1, #home_relative_workspace_path - 1) -- remove / at the end
             return self:format_hl(self.hl_outside_project) .. "~" .. home_relative_workspace_path .. self:get_default_hl() .. workspace_relative_path .. file_segment
         else
             return self:format_hl(self.hl_outside_project) .. workspace_path .. self:get_default_hl() .. workspace_relative_path .. file_segment
         end
     else
-        local home_relative_no_filename_path = ""
+        local home_relative_no_filename_path = nil
         if no_filename_path:sub(1, #home) == home then
             home_relative_no_filename_path = no_filename_path:sub(#home + 1)
         end
 
-        if home_relative_no_filename_path ~= "" then
+        if home_relative_no_filename_path then
             return self:format_hl(self.hl_non_project) .. "~" .. home_relative_no_filename_path .. filename .. self:get_default_hl()
         else
             return self:format_hl(self.hl_non_project) .. no_filename_path .. filename .. self:get_default_hl()

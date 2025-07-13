@@ -30,6 +30,9 @@
           }
         ];
         size = 9.0;
+        features = {
+          "JetBrainsMono Nerd Font Mono" = ["-calt"]; # disable ligatures
+        };
       };
     };
   };

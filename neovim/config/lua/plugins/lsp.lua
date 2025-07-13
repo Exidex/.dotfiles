@@ -6,6 +6,12 @@ return {
         },
         config = function()
             vim.lsp.enable('nixd')
+            -- rust-analyzer enabled automatically
         end,
     },
+    {
+        'mrcjkb/rustaceanvim',
+        version = '^6',
+        lazy = false, -- this plugin is already lazy
+    }
 }

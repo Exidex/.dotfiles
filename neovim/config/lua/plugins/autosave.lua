@@ -4,9 +4,20 @@ return {
         version = '^1.0.0',
         config = function()
             require('auto-save').setup({
-                notification = {
-                    override_vim_notify = true
-                }
+                condition = function(buf)
+                    local workspace_path = require('workspaces').path();
+                    if not workspace_path then
+                        return false
+                    end
+
+                    local file_path = vim.api.nvim_buf_get_name(buf)
+
+                    if file_path:sub(1, #workspace_path) == workspace_path then
+                        return true
+                    end
+
+                    return false
+                end
             })
 
             local group = vim.api.nvim_create_augroup('autosave', {})

@@ -28,6 +28,7 @@ vim.g.neovide_scroll_animation_far_lines = 0
 vim.g.neovide_scroll_animation_length = 0.1
 
 vim.opt.scrolloff = 15
+
 vim.opt.swapfile = false
 -- default shada file is used
 -- undofile is enabled for in-project files only

@@ -82,6 +82,7 @@ function M:update_status(is_focused)
             home_relative_workspace_path = home_relative_workspace_path:sub(1, #home_relative_workspace_path - 1) -- remove / at the end
             return self:format_hl(self.hl_outside_project) .. "~" .. home_relative_workspace_path .. self:get_default_hl() .. workspace_relative_path .. file_segment
         else
+            workspace_path = workspace_path:sub(1, #workspace_path - 1) -- remove / at the end
             return self:format_hl(self.hl_outside_project) .. workspace_path .. self:get_default_hl() .. workspace_relative_path .. file_segment
         end
     else
@@ -93,7 +94,8 @@ function M:update_status(is_focused)
         if home_relative_no_filename_path then
             return self:format_hl(self.hl_non_project) .. "~" .. home_relative_no_filename_path .. filename .. self:get_default_hl()
         else
-            return self:format_hl(self.hl_non_project) .. no_filename_path .. filename .. self:get_default_hl()
+            -- this is also used when buffer is not a file
+            return self:format_hl(self.hl_non_project) .. path .. self:get_default_hl()
         end
     end
 end

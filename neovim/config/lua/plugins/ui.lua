@@ -16,5 +16,11 @@ return {
         config = function()
             require("scrollEOF").setup({})
         end,
-    }
+    },
+    {
+        "carbon-steel/detour.nvim",
+        config = function()
+            require("detour").setup({})
+        end
+    },
 }

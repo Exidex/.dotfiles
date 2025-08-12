@@ -14,10 +14,6 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Setup `mapleader` and `maplocalleader` before loading lazy.nvim so that mappings are correct.
-vim.g.mapleader = " "
-vim.g.maplocalleader = "\\"
-
 -- vim.g.neovide_remember_window_size = true
 vim.g.neovide_position_animation_length = 0
 vim.g.neovide_cursor_animation_length = 0.00
@@ -49,11 +45,57 @@ vim.opt.tabstop = 4
 --vim.api.nvim_set_keymap('i', '<PageUp>', '<C-o><C-u>', { noremap = true, silent = true })
 --vim.api.nvim_set_keymap('i', '<PageDown', '<C-o><C-d>', { noremap = true, silent = true })
 
+-- Setup `mapleader` and `maplocalleader` before loading lazy.nvim so that mappings are correct.
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+
 -- Global LSP mappings
-vim.keymap.set("n", "<space>e", vim.diagnostic.open_float)
-vim.keymap.set("n", "<space>q", vim.diagnostic.setloclist)
+vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float)
+vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist)
 vim.keymap.set("n", "[d", vim.diagnostic.goto_prev)
 vim.keymap.set("n", "]d", vim.diagnostic.goto_next)
+
+vim.keymap.set("n", "<leader>q", '<cmd>bdelete<cr>')
+
+vim.keymap.set('n', '<leader>sf', '<cmd>Telescope find_files<cr>', { desc = 'Telescope find files' })
+vim.keymap.set('n', '<leader>sg', '<cmd>Telescope live_grep<cr>', { desc = 'Telescope live grep' })
+vim.keymap.set('n', '<leader>sb', '<cmd>Telescope buffers<cr>', { desc = 'Telescope buffers' })
+vim.keymap.set('n', '<leader>sh', '<cmd>Telescope help_tags<cr>', { desc = 'Telescope help tags' })
+
+-- Open help files only in a float
+vim.api.nvim_create_autocmd("BufWinEnter", {
+    callback = function(event)
+        local filetype = vim.bo[event.buf].filetype
+        local file_path = event.match
+
+        if file_path:match "/doc/" ~= nil then
+            -- Only run if the filetype is a help file
+            if filetype == "help" or filetype == "markdown" then
+                -- Get the newly opened help window
+                -- and attempt to open a Detour() float
+                local help_win = vim.api.nvim_get_current_win()
+                local ok = require("detour").Detour()
+
+                -- If we successfully create a float of the help file
+                -- Close the split
+                if ok then
+                    vim.api.nvim_win_close(help_win, false)
+                end
+            end
+        end
+    end,
+})
+
+vim.keymap.set('t', '<Esc>', '<C-\\><C-n>', { desc = 'Exit insert mode in terminal' })
+
+-- terminal auto insert
+vim.api.nvim_create_autocmd({ "TermOpen", "BufEnter" }, {
+    callback = function()
+        if vim.opt.buftype:get() == "terminal" then
+            vim.cmd.startinsert()
+        end
+    end
+})
 
 -- More LSP mappings
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -67,14 +109,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
         vim.keymap.set('n', 'gy', vim.lsp.buf.type_definition, opts)
         vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
         vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
-        vim.keymap.set('n', '<space>rn', vim.lsp.buf.rename, opts)
-        vim.keymap.set({ "n", "v" }, "<space>.", vim.lsp.buf.code_action, opts)
+        vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
+        vim.keymap.set({ "n", "v" }, "<leader>.", vim.lsp.buf.code_action, opts)
         -- vim.lsp.buf.selection_range()
         -- vim.lsp.buf.typehierarchy()
         -- vim.lsp.buf.workspace_diagnostics()
 
-        vim.keymap.set('n', '<space>e', vim.diagnostic.open_float, opts)
-        vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist, opts)
+        vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, opts)
+        vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, opts)
         vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, opts)
         vim.keymap.set('n', ']d', vim.diagnostic.goto_next, opts)
     end,

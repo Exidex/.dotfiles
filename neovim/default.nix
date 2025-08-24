@@ -8,6 +8,7 @@
     rust-analyzer
     cargo
     clippy
+    ripgrep
   ];
 
   fonts.fontconfig.enable = true;

@@ -50,17 +50,65 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
 -- Global LSP mappings
-vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float)
-vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist)
+-- todo what is this?
+--vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float)
+--vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist)
 vim.keymap.set("n", "[d", vim.diagnostic.goto_prev)
 vim.keymap.set("n", "]d", vim.diagnostic.goto_next)
 
 vim.keymap.set("n", "<leader>q", '<cmd>bdelete<cr>')
 
-vim.keymap.set('n', '<leader>sf', '<cmd>Telescope find_files<cr>', { desc = 'Telescope find files' })
-vim.keymap.set('n', '<leader>sg', '<cmd>Telescope live_grep<cr>', { desc = 'Telescope live grep' })
-vim.keymap.set('n', '<leader>sb', '<cmd>Telescope buffers<cr>', { desc = 'Telescope buffers' })
-vim.keymap.set('n', '<leader>sh', '<cmd>Telescope help_tags<cr>', { desc = 'Telescope help tags' })
+vim.keymap.set('n', '<leader>se', '<cmd>Telescope find_files<cr>', { desc = 'Find files' })
+vim.keymap.set('n', '<leader>sb', '<cmd>Telescope buffers<cr>', { desc = 'List buffers' })
+vim.keymap.set('n', '<leader>sh', '<cmd>Telescope help_tags<cr>', { desc = 'Find help' })
+
+
+local function ripgrep(append)
+    local result = { "rg", "--color=never", "--no-heading", "--with-filename", "--line-number", "--column" }
+    for _, v in ipairs(append) do
+        table.insert(result, v)
+    end
+    return result
+end
+
+vim.keymap.set(
+    'n',
+    '<leader>sf',
+    function()
+        require('telescope.builtin').live_grep({
+            vimgrep_arguments = ripgrep({ "--ignore-case", "--fixed-strings" }),
+            prompt_title = 'Project file content search - exact, case-insensitive',
+        })
+    end,
+    { desc = 'Project file content search - exact, case-insensitive' }
+)
+
+vim.keymap.set(
+    'n',
+    '<leader>skf',
+    function()
+        require('telescope.builtin').live_grep({
+            vimgrep_arguments = ripgrep({ "--case-sensitive", "--fixed-strings" }),
+            prompt_title = 'Project file content search - exact, case-sensitive',
+        })
+    end,
+    { desc = 'Project file content search - exact, case-sensitive' }
+)
+
+vim.keymap.set(
+    'n',
+    '<leader>slf',
+    function()
+        require('telescope.builtin').live_grep({
+            vimgrep_arguments = ripgrep({ "--case-sensitive" }),
+            prompt_title = 'Project file content search - regex, case-sensitive',
+        })
+    end,
+    { desc = 'Project file content search - regex, case-sensitive' }
+)
+
+
+-- todo rg clap -g '!*.toml' -g '*.toml'
 
 -- Open help files only in a float
 vim.api.nvim_create_autocmd("BufWinEnter", {

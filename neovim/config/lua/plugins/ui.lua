@@ -23,4 +23,30 @@ return {
             require("detour").setup({})
         end
     },
+    {
+        "folke/which-key.nvim",
+        event = "VeryLazy",
+        opts = {
+            preset = "helix",
+            plugins = {
+                marks = false,
+                registers = false,
+                spelling = {
+                    enabled = false
+                },
+                presets = {
+                    operators = false,
+                    motions = false,
+                    text_objects = false,
+                    windows = false,
+                    nav = false
+                }
+            },
+            spec = {
+                { "<leader>s",  mode = "n", group = "File content search" },
+                { "<leader>sk", mode = "n", group = "Exact, case-sensitive" },
+                { "<leader>sl", mode = "n", group = "Regex, case-sensitive" },
+            }
+        },
+    }
 }

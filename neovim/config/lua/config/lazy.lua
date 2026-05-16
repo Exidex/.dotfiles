@@ -71,44 +71,152 @@ local function ripgrep(append)
     return result
 end
 
+local function strip(s)
+   return s:match( "^%s*(.-)%s*$" )
+end
+
+local function vimgrep_entry_maker(opts)
+    local function get_path_and_pos(str, sep)
+        local result = {}
+        local regex = ("([^%s]+)"):format(sep)
+        for token in str:gmatch(regex) do
+            table.insert(result, token)
+        end
+        local filepath, row, col = unpack(result, 1, 3)
+        local text = table.concat(result, ":", 4, #result)
+        return filepath, row, col, strip(text)
+    end
+
+    -- from https://github.com/ushmz/dotfiles/blob/6b7d74e58df6fd2976a36afcc850e9b17ab4c793/.config/nvim/lua/plugins/configs/telescope/entry_maker.lua#L53
+    local function get_path_and_tail(file_path)
+        local tail = require("telescope.utils").path_tail(file_path)
+        local path_without_tail = require("plenary.strings").truncate(file_path, #file_path - #tail, "")
+        local directory = require("telescope.utils").transform_path({ path_display = { "truncate" } }, path_without_tail)
+
+        return tail, directory
+    end
+
+    local displayer = require("telescope.pickers.entry_display").create({
+        separator = "",
+        items = {
+            { remaining = true }, -- Matched line text
+            { width = nil },      -- Space
+            { width = nil },      -- Parent directory path
+            { width = nil },      -- File name
+            { width = nil },      -- Separator (Colon)
+            { width = nil },      -- Matched char position (line number)
+            { width = nil },      -- Separator (Colon)
+            { width = nil },      -- Matched char position (column)
+        },
+    })
+
+    return function(line)
+        local entry_maker = require("telescope.make_entry").gen_from_vimgrep(opts or {})
+        local entry = entry_maker(line)
+
+        entry.display = function(et)
+            local filepath, row, col, text = get_path_and_pos(et.value, ":")
+            local filename, directory_path = get_path_and_tail(filepath)
+
+            return displayer({
+                { text,                  "Comment" },
+                " ",
+                { directory_path .. "/", "Directory" },
+                { filename,              nil },
+                { ":",                   "Comment" },
+                { row,                   "Number" },
+                { ":",                   "Comment" },
+                { col,                   "Number" },
+            })
+        end
+        return entry
+    end
+end
+
 vim.keymap.set(
     'n',
     '<leader>sf',
     function()
         require('telescope.builtin').live_grep({
             vimgrep_arguments = ripgrep({ "--ignore-case", "--fixed-strings" }),
-            prompt_title = 'Project file content search - exact, case-insensitive',
+            entry_maker = vimgrep_entry_maker(),
+            prompt_title = 'Find in files - exact, case-insensitive',
         })
     end,
-    { desc = 'Project file content search - exact, case-insensitive' }
+    { desc = 'Find in files - exact, case-insensitive' }
 )
 
 vim.keymap.set(
     'n',
-    '<leader>skf',
+    '<leader>sk',
     function()
         require('telescope.builtin').live_grep({
             vimgrep_arguments = ripgrep({ "--case-sensitive", "--fixed-strings" }),
-            prompt_title = 'Project file content search - exact, case-sensitive',
+            entry_maker = vimgrep_entry_maker(),
+            prompt_title = 'Find in files - exact, case-sensitive',
         })
     end,
-    { desc = 'Project file content search - exact, case-sensitive' }
+    { desc = 'Find in files - exact, case-sensitive' }
 )
 
 vim.keymap.set(
     'n',
-    '<leader>slf',
+    '<leader>sj',
     function()
         require('telescope.builtin').live_grep({
             vimgrep_arguments = ripgrep({ "--case-sensitive" }),
-            prompt_title = 'Project file content search - regex, case-sensitive',
+            entry_maker = vimgrep_entry_maker(),
+            prompt_title = 'Find in files - regex, case-sensitive',
         })
     end,
-    { desc = 'Project file content search - regex, case-sensitive' }
+    { desc = 'Find in files - regex, case-sensitive' }
 )
 
+vim.keymap.set(
+    'n',
+    '<leader>sl',
+    function()
+        local pickers = require("telescope.pickers")
+        local finders = require("telescope.finders")
+        local conf = require("telescope.config").values
+        local actions = require("telescope.actions")
+        local action_state = require("telescope.actions.state")
+        local themes = require('telescope.themes')
 
--- todo rg clap -g '!*.toml' -g '*.toml'
+        local theme = themes.get_dropdown({})
+
+        -- https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md#manual-filtering-globs
+        local results = {
+            "*.rs",
+            "*.java",
+            "*.kt",
+            "*.lua"
+        }
+
+        pickers
+            .new(theme, {
+                prompt_title = "File type filters",
+                finder = finders.new_table {
+                    results = results,
+                },
+                sorter = conf.generic_sorter({}),
+                attach_mappings = function(prompt_bufnr, map)
+                    actions.select_default:replace(function()
+                        actions.close(prompt_bufnr)
+                        local selection = action_state.get_selected_entry().value
+
+                        require('telescope.builtin').live_grep({
+                            vimgrep_arguments = ripgrep({ "--ignore-case", "--fixed-strings", "--glob", selection }),
+                            prompt_title = 'Find in files - regex, case-sensitive, file type (' .. selection .. ')',
+                        })
+                    end)
+                    return true
+                end,
+            })
+            :find()
+    end,
+    { desc = 'Find in files - file type filter, ..' }
+)
 
 -- Open help files only in a float
 vim.api.nvim_create_autocmd("BufWinEnter", {
@@ -116,7 +224,7 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
         local filetype = vim.bo[event.buf].filetype
         local file_path = event.match
 
-        if file_path:match "/doc/" ~= nil then
+        if file_path:match("/doc/") ~= nil then
             -- Only run if the filetype is a help file
             if filetype == "help" or filetype == "markdown" then
                 -- Get the newly opened help window

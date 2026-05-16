@@ -44,8 +44,6 @@ return {
             },
             spec = {
                 { "<leader>s",  mode = "n", group = "File content search" },
-                { "<leader>sk", mode = "n", group = "Exact, case-sensitive" },
-                { "<leader>sl", mode = "n", group = "Regex, case-sensitive" },
             }
         },
     }
